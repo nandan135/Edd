@@ -29,8 +29,9 @@
             align-items: center;
         }
 
+        /* Widened container to fit 6 months side-by-side */
         .container {
-            max-width: 1000px;
+            max-width: 1400px; 
             width: 100%;
         }
 
@@ -41,6 +42,9 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             margin-bottom: 24px;
             text-align: center;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         h1 {
@@ -70,18 +74,29 @@
             font-size: 16px;
         }
 
-        /* 12-Month Grid Layout */
+        /* Strict 6x2 Month Grid Layout */
         .calendar-wrapper {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(6, 1fr);
             gap: 16px;
+        }
+
+        /* Mobile responsiveness so it doesn't break on a phone */
+        @media (max-width: 1200px) {
+            .calendar-wrapper { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 850px) {
+            .calendar-wrapper { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .calendar-wrapper { grid-template-columns: repeat(2, 1fr); }
         }
 
         .month-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
@@ -90,7 +105,7 @@
             font-weight: bold;
             color: var(--primary);
             margin: 0 0 10px 0;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
         }
 
         .days-header, .days-grid {
@@ -109,7 +124,7 @@
 
         .day-cell {
             padding: 6px 0;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             border-radius: 4px;
             cursor: pointer;
             transition: all 0.15s;
@@ -148,7 +163,7 @@
         }
 
         .results-container {
-            max-width: 1000px;
+            max-width: 1200px;
             width: 100%;
             display: flex;
             justify-content: space-between;
@@ -196,9 +211,11 @@
         </div>
     </div>
 
+    <!-- Calendar will be injected here -->
     <div class="calendar-wrapper" id="calendar-wrapper"></div>
 </div>
 
+<!-- Sticky Results Panel -->
 <div class="sticky-results" id="sticky-results">
     <div class="results-container">
         <div class="res-box">
@@ -218,7 +235,6 @@
 
 <script>
     const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     
     // Custom Date Formatter
@@ -229,14 +245,13 @@
         
         // Zero-padding for DD/MM/YY
         const dd = d < 10 ? '0' + d : d;
-        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1);
+        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1); // 01 to 12
         const yy = y.toString().slice(-2);
         
         const dayName = dayNames[dateObj.getDay()];
-        const monthName = fullMonthNames[m];
         
-        // Returns exact format: 21/08/26 - 21 Monday/August/2026
-        return `${dd}/${mm}/${yy} - ${d} ${dayName}/${monthName}/${y}`;
+        // Returns exact requested format: e.g., 21/08/26 - 21 Monday/08/2026
+        return `${dd}/${mm}/${yy} - ${d} ${dayName}/${mm}/${y}`;
     }
 
     // Build the Calendar on page load
@@ -269,7 +284,8 @@
 
             const title = document.createElement('h3');
             title.className = 'month-title';
-            title.innerText = `${shortMonthNames[m]} ${year}`;
+            // Title above the month box still shows "Aug 2025" for easy visual reading
+            title.innerText = `${shortMonthNames[m]} ${year}`; 
             monthCard.appendChild(title);
 
             const daysHeader = document.createElement('div');
@@ -349,7 +365,7 @@
             gaText = `${weeks}w ${extraDays}d`;
         }
 
-        // Apply Custom Date Formatting
+        // Apply Numerical Custom Date Formatting
         document.getElementById('res-lmp').innerText = formatCustomDate(lmpDate);
         document.getElementById('res-edd').innerText = formatCustomDate(eddDate);
         document.getElementById('res-ga').innerText = gaText;
@@ -360,4 +376,3 @@
 
 </body>
 </html>
-
