@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>eFAST - OBG EDD Calculator</title>
+    <title>eFAST - 1-Click EDD Calculator</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -23,275 +23,302 @@
             line-height: 1.6;
             margin: 0;
             padding: 20px;
+            padding-bottom: 120px; /* Space for sticky results */
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 1000px;
             width: 100%;
         }
 
-        .card {
+        .header-card {
             background: var(--card-bg);
             border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             margin-bottom: 24px;
+            text-align: center;
         }
 
         h1 {
-            text-align: center;
             color: var(--primary);
-            margin-top: 0;
+            margin: 0 0 10px 0;
             font-size: 1.8rem;
         }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-
-        /* Fast Input Flexbox */
-        .fast-date-input {
+        .settings-row {
             display: flex;
-            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
         }
 
-        .fast-date-input input, 
-        .fast-date-input select,
-        input[type="number"] {
-            width: 100%;
-            padding: 12px;
+        .settings-row label {
+            font-weight: 600;
+        }
+
+        .settings-row input {
+            padding: 8px;
             border: 1px solid var(--border);
             border-radius: 6px;
+            width: 80px;
+            text-align: center;
             font-size: 16px;
-            box-sizing: border-box;
-            background-color: #fff;
         }
 
-        .fast-date-input input {
-            flex: 1; /* Day input takes less space */
+        /* 12-Month Grid Layout */
+        .calendar-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
         }
 
-        .fast-date-input select {
-            flex: 2; /* Month dropdown takes more space */
+        .month-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        .hint-text {
-            display: block;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        button {
-            width: 100%;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            margin-top: 10px;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .results {
-            margin-top: 24px;
-            padding: 16px;
-            background-color: var(--accent);
-            border-left: 4px solid var(--primary);
-            border-radius: 4px;
-            display: none;
-        }
-
-        .result-item {
-            margin-bottom: 12px;
-            font-size: 1.1rem;
-        }
-        
-        .result-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .result-value {
+        .month-title {
+            text-align: center;
             font-weight: bold;
             color: var(--primary);
-            font-size: 1.2rem;
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
         }
 
-        .auto-year-badge {
-            display: inline-block;
-            background-color: #dbeafe;
-            color: #1e40af;
-            font-size: 0.8rem;
-            padding: 2px 8px;
-            border-radius: 12px;
-            margin-left: 8px;
-            vertical-align: middle;
-        }
-
-        /* Links Section */
-        .module-links h2 {
-            font-size: 1.4rem;
-            margin-top: 0;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-        }
-
-        .link-grid {
+        .days-header, .days-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 12px;
-            margin-top: 16px;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 2px;
         }
 
-        .link-card {
-            display: block;
-            padding: 12px;
-            background-color: var(--bg-color);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            text-decoration: none;
-            color: var(--text-main);
-            font-weight: 500;
-            transition: all 0.2s;
+        .days-header div {
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding-bottom: 4px;
         }
 
-        .link-card:hover {
-            border-color: var(--primary);
-            background-color: var(--accent);
+        .day-cell {
+            padding: 6px 0;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .day-cell:hover:not(.empty) {
+            background-color: #dbeafe;
+            color: var(--primary-hover);
+        }
+
+        .day-cell.selected {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+        }
+
+        .day-cell.empty {
+            cursor: default;
+        }
+
+        /* Sticky Results Bar */
+        .sticky-results {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+            padding: 16px 20px;
+            box-sizing: border-box;
+            display: none;
+            justify-content: center;
+            z-index: 1000;
+            border-top: 3px solid var(--primary);
+        }
+
+        .results-container {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .res-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .res-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        .res-value {
+            font-size: 1.25rem;
+            font-weight: bold;
             color: var(--primary);
-            transform: translateY(-2px);
+        }
+
+        .res-value.ga {
+            color: #16a34a; /* Green for Gestational Age */
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="card">
-        <h1>eFAST Smart EDD</h1>
+    <div class="header-card">
+        <h1>eFAST 1-Click EDD Calculator</h1>
+        <p style="margin: 0; color: var(--text-muted);">Select the LMP date directly from the calendar below.</p>
         
-        <div class="form-group">
-            <label>Last Menstrual Period (LMP)</label>
-            <div class="fast-date-input">
-                <input type="number" id="lmp-day" placeholder="Day (1-31)" min="1" max="31" required>
-                <select id="lmp-month" required>
-                    <option value="" disabled selected>Select Month</option>
-                    <option value="0">January</option>
-                    <option value="1">February</option>
-                    <option value="2">March</option>
-                    <option value="3">April</option>
-                    <option value="4">May</option>
-                    <option value="5">June</option>
-                    <option value="6">July</option>
-                    <option value="7">August</option>
-                    <option value="8">September</option>
-                    <option value="9">October</option>
-                    <option value="10">November</option>
-                    <option value="11">December</option>
-                </select>
-            </div>
-            <span class="hint-text">Year is auto-calculated based on current date.</span>
-        </div>
-
-        <div class="form-group">
-            <label for="cycle">Cycle Length (Days)</label>
-            <input type="number" id="cycle" value="28" min="21" max="35" required>
-        </div>
-
-        <button onclick="calculateFastEDD()">Calculate Dating</button>
-
-        <div id="results" class="results">
-            <div class="result-item">Calculated LMP Date: <br>
-                <span class="result-value" style="color: #334155; font-size: 1.1rem;" id="calculated-lmp"></span>
-                <span class="auto-year-badge" id="year-badge"></span>
-            </div>
-            <div class="result-item">Estimated Date of Delivery (EDD): <br><span class="result-value" id="edd-result"></span></div>
-            <div class="result-item">Current Gestational Age (GA): <br><span class="result-value" id="ga-result"></span></div>
+        <div class="settings-row">
+            <label for="cycle">Cycle Length (Days):</label>
+            <input type="number" id="cycle" value="28" min="21" max="35">
         </div>
     </div>
 
-    <div class="card module-links">
-        <h2>Additional Clinical Tools</h2>
-        
-        <div class="link-grid">
-            <a href="#wheel" class="link-card">🗓️ Digital Obstetric Wheel</a>
-            <a href="#timeline" class="link-card">⏳ Pregnancy Timeline</a>
-            <a href="#ultrasound" class="link-card">📱 Ultrasound Dating</a>
-            <a href="#growth" class="link-card">📈 Fetal Growth Module</a>
-            <a href="#anc" class="link-card">📅 Antenatal Visit Planner</a>
-            <a href="#investigations" class="link-card">🔬 Investigation Reminder</a>
-            <a href="#vaccine" class="link-card">💉 Vaccine Schedule</a>
-            <a href="#labor" class="link-card">⏱️ Labor Prediction</a>
-            <a href="#delivery" class="link-card">🏥 Delivery Room Tools</a>
-            <a href="#highrisk" class="link-card">⚠️ High-Risk Module</a>
-            <a href="#clinical" class="link-card">🧮 Clinical Calculators</a>
-            <a href="#neo" class="link-card">👶 Neonatal Tools</a>
-            <a href="#ref" class="link-card">📚 Reference Section</a>
-            <a href="#patient" class="link-card">👤 Patient Management</a>
+    <div class="calendar-wrapper" id="calendar-wrapper"></div>
+</div>
+
+<div class="sticky-results" id="sticky-results">
+    <div class="results-container">
+        <div class="res-box">
+            <div class="res-label">Selected LMP Date</div>
+            <div class="res-value" id="res-lmp" style="color: #334155;">-</div>
+        </div>
+        <div class="res-box">
+            <div class="res-label">Estimated Date of Delivery (EDD)</div>
+            <div class="res-value" id="res-edd">-</div>
+        </div>
+        <div class="res-box">
+            <div class="res-label">Current Gestational Age</div>
+            <div class="res-value ga" id="res-ga">-</div>
         </div>
     </div>
 </div>
 
 <script>
-    function calculateFastEDD() {
-        const dayInput = document.getElementById('lmp-day').value;
-        const monthInput = document.getElementById('lmp-month').value;
-        const cycleLength = parseInt(document.getElementById('cycle').value);
-
-        if (!dayInput || dayInput < 1 || dayInput > 31 || monthInput === "") {
-            alert('Please enter a valid day and select a month.');
-            return;
-        }
-
-        const day = parseInt(dayInput);
-        const month = parseInt(monthInput); // 0-indexed (0=Jan, 11=Dec)
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+    // Build the Calendar on page load
+    document.addEventListener("DOMContentLoaded", function() {
+        buildChronologicalCalendar();
         
+        // Re-calculate if cycle length is changed after a date is selected
+        document.getElementById('cycle').addEventListener('change', () => {
+            const activeCell = document.querySelector('.day-cell.selected');
+            if(activeCell) activeCell.click();
+        });
+    });
+
+    function buildChronologicalCalendar() {
+        const wrapper = document.getElementById('calendar-wrapper');
         const today = new Date();
-        const currentMonth = today.getMonth();
+        const currentMonth = today.getMonth(); // 0-11
         const currentYear = today.getFullYear();
 
-        let lmpYear = currentYear;
-        let badgeText = "Current Year";
+        // Generate the last 12 months, ending in the current month
+        for (let i = 0; i < 12; i++) {
+            // Calculate which month and year to display for this grid slot
+            let m = (currentMonth + 1 + i) % 12; 
+            let year = currentYear;
+            
+            // If the calculated month is strictly ahead of the current month, 
+            // it means it belongs to the previous year.
+            if (m > currentMonth) {
+                year = currentYear - 1;
+            }
 
-        // SMART YEAR LOGIC:
-        // If the selected month is later in the calendar than the current month,
-        // it is impossible for it to be this year's date (it would be in the future).
-        // Therefore, it must be from the PREVIOUS year.
-        if (month > currentMonth) {
-            lmpYear = currentYear - 1;
-            badgeText = "Auto-set to Previous Year";
-        } 
-        // Edge Case: The month is the same, but the day is ahead of today's date.
-        else if (month === currentMonth && day > today.getDate()) {
-            lmpYear = currentYear - 1;
-            badgeText = "Auto-set to Previous Year";
+            // Create Month Card
+            const monthCard = document.createElement('div');
+            monthCard.className = 'month-card';
+
+            // Title
+            const title = document.createElement('h3');
+            title.className = 'month-title';
+            title.innerText = `${monthNames[m]} ${year}`;
+            monthCard.appendChild(title);
+
+            // Days of week header
+            const daysHeader = document.createElement('div');
+            daysHeader.className = 'days-header';
+            ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(day => {
+                const d = document.createElement('div');
+                d.innerText = day;
+                daysHeader.appendChild(d);
+            });
+            monthCard.appendChild(daysHeader);
+
+            // Days Grid
+            const daysGrid = document.createElement('div');
+            daysGrid.className = 'days-grid';
+
+            const firstDayOfWeek = new Date(year, m, 1).getDay();
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+
+            // Empty cells before the 1st of the month
+            for (let j = 0; j < firstDayOfWeek; j++) {
+                const empty = document.createElement('div');
+                empty.className = 'day-cell empty';
+                daysGrid.appendChild(empty);
+            }
+
+            // Actual days
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                dayCell.innerText = d;
+                
+                // Highlight today's date slightly differently if desired
+                if (d === today.getDate() && m === currentMonth && year === currentYear) {
+                    dayCell.style.borderBottom = "2px solid var(--primary)";
+                }
+
+                dayCell.onclick = function() {
+                    // Remove selection from all other cells
+                    document.querySelectorAll('.day-cell').forEach(el => el.classList.remove('selected'));
+                    // Add selection to clicked cell
+                    dayCell.classList.add('selected');
+                    // Calculate EDD
+                    calculateEDD(year, m, d);
+                };
+                daysGrid.appendChild(dayCell);
+            }
+
+            monthCard.appendChild(daysGrid);
+            wrapper.appendChild(monthCard);
         }
+    }
 
-        // Create the LMP Date object
-        const lmpDate = new Date(lmpYear, month, day);
-        
-        // Ensure valid date (e.g., if user inputs Feb 30, JS auto-corrects to March. We catch this.)
-        if (lmpDate.getMonth() !== month) {
-            alert('Invalid date for the selected month (e.g., 31st of a 30-day month).');
+    function calculateEDD(year, month, day) {
+        const cycleLength = parseInt(document.getElementById('cycle').value);
+
+        if (cycleLength < 21 || cycleLength > 35) {
+            alert('Cycle length must be between 21 and 35 days.');
             return;
         }
 
+        const lmpDate = new Date(year, month, day);
+        const today = new Date();
+        
         // Cycle length adjustment
         const cycleAdjustment = cycleLength - 28;
 
@@ -309,24 +336,24 @@
         let gaText = "";
         
         if (daysDiff < 0) {
-            gaText = "Date is in the future. Please verify.";
+            gaText = "Future LMP / Not Pregnant";
         } else if (daysDiff > 300) {
-            gaText = "Over 42 Weeks (Post-term / Verify Date)";
+            gaText = "> 42 Weeks (Post-term)";
         } else {
             const weeks = Math.floor(daysDiff / 7);
-            const days = daysDiff % 7;
-            gaText = `${weeks} Weeks, ${days} Days`;
+            const extraDays = daysDiff % 7;
+            gaText = `${weeks}w ${extraDays}d`;
         }
 
         // Display Formatting
-        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        const options = { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' };
         
-        document.getElementById('calculated-lmp').innerText = lmpDate.toLocaleDateString(undefined, options);
-        document.getElementById('year-badge').innerText = badgeText;
-        document.getElementById('edd-result').innerText = eddDate.toLocaleDateString(undefined, options);
-        document.getElementById('ga-result').innerText = gaText;
+        document.getElementById('res-lmp').innerText = lmpDate.toLocaleDateString(undefined, options);
+        document.getElementById('res-edd').innerText = eddDate.toLocaleDateString(undefined, options);
+        document.getElementById('res-ga').innerText = gaText;
         
-        document.getElementById('results').style.display = 'block';
+        // Show the sticky footer
+        document.getElementById('sticky-results').style.display = 'flex';
     }
 </script>
 
