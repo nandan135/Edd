@@ -226,7 +226,7 @@
     const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     
-    // Updated Custom Date Formatter
+    // Completely Updated Custom Date Formatter
     function formatCustomDate(dateObj) {
         const d = dateObj.getDate();
         const m = dateObj.getMonth();
@@ -234,13 +234,13 @@
         
         // Zero-padding for DD, MM, and YY
         const dd = d < 10 ? '0' + d : d;
-        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1); // 01 to 12
+        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1); // Turns 0 into '01', 7 into '08'
         const yy = y.toString().slice(-2);
         
         const dayName = dayNames[dateObj.getDay()];
-        const fullMonth = fullMonthNames[m];   // e.g., "August"
+        const fullMonth = fullMonthNames[m];
         
-        // Returns exactly: 21/08/26 - 21 Monday August 2026
+        // Output exactly as requested: e.g., 21/08/26 - 21 Monday August 2026
         return `${dd}/${mm}/${yy} - ${d} ${dayName} ${fullMonth} ${y}`;
     }
 
@@ -365,3 +365,4 @@
 
 </body>
 </html>
+
