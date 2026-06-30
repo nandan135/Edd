@@ -6,14 +6,14 @@
     <title>eFAST - 1-Click EDD Calculator</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --accent: #eff6ff;
+            --primary: #3b82f6; /* Beautiful blue from your screenshot */
+            --primary-hover: #2563eb;
+            --bg-color: #121212; /* Dark mode background */
+            --card-bg: #1e1e1e; /* Slightly lighter dark for cards */
+            --text-main: #e2e8f0; /* Light gray text */
+            --text-muted: #94a3b8; /* Muted gray for headers */
+            --border: #334155; /* Subtle dark border */
+            --ga-color: #4ade80; /* Green for gestational age */
         }
 
         body {
@@ -36,21 +36,8 @@
         }
 
         .header-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             margin-bottom: 24px;
             text-align: center;
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        h1 {
-            color: var(--primary);
-            margin: 0 0 10px 0;
-            font-size: 1.8rem;
         }
 
         .settings-row {
@@ -63,6 +50,7 @@
 
         .settings-row label {
             font-weight: 600;
+            color: var(--text-main);
         }
 
         .settings-row input {
@@ -72,6 +60,8 @@
             width: 80px;
             text-align: center;
             font-size: 16px;
+            background-color: #000000;
+            color: var(--text-main);
         }
 
         /* Strict 6x2 Month Grid Layout */
@@ -96,15 +86,15 @@
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
 
         .month-title {
             text-align: center;
             font-weight: bold;
             color: var(--primary);
-            margin: 0 0 10px 0;
+            margin: 0 0 12px 0;
             font-size: 1.05rem;
         }
 
@@ -119,7 +109,7 @@
             font-weight: bold;
             font-size: 0.75rem;
             color: var(--text-muted);
-            padding-bottom: 4px;
+            padding-bottom: 8px;
         }
 
         .day-cell {
@@ -128,18 +118,17 @@
             border-radius: 4px;
             cursor: pointer;
             transition: all 0.15s;
+            color: var(--text-main);
         }
 
         .day-cell:hover:not(.empty) {
-            background-color: #dbeafe;
-            color: var(--primary-hover);
+            background-color: #334155;
         }
 
         .day-cell.selected {
-            background-color: var(--primary);
-            color: white;
+            background-color: rgba(59, 130, 246, 0.2); /* Faint blue background */
+            color: var(--primary);
             font-weight: bold;
-            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
         }
 
         .day-cell.empty {
@@ -152,14 +141,14 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            background: white;
-            box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
-            padding: 16px 20px;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.5);
+            padding: 20px;
             box-sizing: border-box;
             display: none;
             justify-content: center;
             z-index: 1000;
-            border-top: 3px solid var(--primary);
+            border-top: 1px solid var(--primary);
         }
 
         .results-container {
@@ -178,23 +167,31 @@
         }
 
         .res-label {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             font-weight: bold;
         }
 
         .res-value {
             font-size: 1.1rem;
-            font-weight: bold;
+            font-weight: normal;
+        }
+
+        #res-lmp {
+            color: var(--text-main);
+        }
+
+        #res-edd {
             color: var(--primary);
         }
 
         .res-value.ga {
-            color: #16a34a; /* Green for Gestational Age */
-            font-size: 1.25rem;
+            color: var(--ga-color); 
+            font-weight: bold;
+            font-size: 1.1rem;
         }
     </style>
 </head>
@@ -202,25 +199,20 @@
 
 <div class="container">
     <div class="header-card">
-        <h1>eFAST 1-Click EDD Calculator</h1>
-        <p style="margin: 0; color: var(--text-muted);">Select the LMP date directly from the calendar below.</p>
-        
         <div class="settings-row">
             <label for="cycle">Cycle Length (Days):</label>
             <input type="number" id="cycle" value="28" min="21" max="35">
         </div>
     </div>
 
-    <!-- Calendar will be injected here -->
     <div class="calendar-wrapper" id="calendar-wrapper"></div>
 </div>
 
-<!-- Sticky Results Panel -->
 <div class="sticky-results" id="sticky-results">
     <div class="results-container">
         <div class="res-box">
             <div class="res-label">Selected LMP Date</div>
-            <div class="res-value" id="res-lmp" style="color: #334155;">-</div>
+            <div class="res-value" id="res-lmp">-</div>
         </div>
         <div class="res-box">
             <div class="res-label">Estimated Date of Delivery (EDD)</div>
@@ -235,23 +227,25 @@
 
 <script>
     const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     
-    // Custom Date Formatter
+    // Updated Custom Date Formatter
     function formatCustomDate(dateObj) {
         const d = dateObj.getDate();
         const m = dateObj.getMonth();
         const y = dateObj.getFullYear();
         
-        // Zero-padding for DD/MM/YY
+        // Zero-padding for DD and YY
         const dd = d < 10 ? '0' + d : d;
-        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1); // 01 to 12
         const yy = y.toString().slice(-2);
         
         const dayName = dayNames[dateObj.getDay()];
+        const shortMonth = shortMonthNames[m]; // e.g., "Oct"
+        const fullMonth = fullMonthNames[m];   // e.g., "October"
         
-        // Returns exact requested format: e.g., 21/08/26 - 21 Monday/08/2026
-        return `${dd}/${mm}/${yy} - ${d} ${dayName}/${mm}/${y}`;
+        // Returns exactly: 16/Oct/25 - 16 Thursday/October/2025
+        return `${dd}/${shortMonth}/${yy} - ${d} ${dayName}/${fullMonth}/${y}`;
     }
 
     // Build the Calendar on page load
@@ -284,7 +278,6 @@
 
             const title = document.createElement('h3');
             title.className = 'month-title';
-            // Title above the month box still shows "Aug 2025" for easy visual reading
             title.innerText = `${shortMonthNames[m]} ${year}`; 
             monthCard.appendChild(title);
 
@@ -314,6 +307,7 @@
                 dayCell.className = 'day-cell';
                 dayCell.innerText = d;
                 
+                // Add a subtle blue underline for today's date
                 if (d === today.getDate() && m === currentMonth && year === currentYear) {
                     dayCell.style.borderBottom = "2px solid var(--primary)";
                 }
@@ -356,16 +350,16 @@
         let gaText = "";
         
         if (daysDiff < 0) {
-            gaText = "Future LMP / Not Pregnant";
+            gaText = "Future LMP";
         } else if (daysDiff > 300) {
-            gaText = "> 42 Weeks (Post-term)";
+            gaText = "> 42w (Post-term)";
         } else {
             const weeks = Math.floor(daysDiff / 7);
             const extraDays = daysDiff % 7;
             gaText = `${weeks}w ${extraDays}d`;
         }
 
-        // Apply Numerical Custom Date Formatting
+        // Apply new Date Formatting
         document.getElementById('res-lmp').innerText = formatCustomDate(lmpDate);
         document.getElementById('res-edd').innerText = formatCustomDate(eddDate);
         document.getElementById('res-ga').innerText = gaText;
@@ -376,3 +370,4 @@
 
 </body>
 </html>
+
