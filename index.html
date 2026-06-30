@@ -1,4 +1,4 @@
-ˇ<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -23,7 +23,7 @@
             line-height: 1.6;
             margin: 0;
             padding: 20px;
-            padding-bottom: 120px; /* Space for sticky results */
+            padding-bottom: 140px; /* Space for sticky results */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -148,7 +148,7 @@
         }
 
         .results-container {
-            max-width: 800px;
+            max-width: 1000px;
             width: 100%;
             display: flex;
             justify-content: space-between;
@@ -159,7 +159,7 @@
 
         .res-box {
             flex: 1;
-            min-width: 200px;
+            min-width: 280px;
         }
 
         .res-label {
@@ -172,13 +172,14 @@
         }
 
         .res-value {
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: bold;
             color: var(--primary);
         }
 
         .res-value.ga {
             color: #16a34a; /* Green for Gestational Age */
+            font-size: 1.25rem;
         }
     </style>
 </head>
@@ -208,7 +209,7 @@
             <div class="res-label">Estimated Date of Delivery (EDD)</div>
             <div class="res-value" id="res-edd">-</div>
         </div>
-        <div class="res-box">
+        <div class="res-box" style="min-width: 180px;">
             <div class="res-label">Current Gestational Age</div>
             <div class="res-value ga" id="res-ga">-</div>
         </div>
@@ -216,8 +217,28 @@
 </div>
 
 <script>
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fullMonthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     
+    // Custom Date Formatter
+    function formatCustomDate(dateObj) {
+        const d = dateObj.getDate();
+        const m = dateObj.getMonth();
+        const y = dateObj.getFullYear();
+        
+        // Zero-padding for DD/MM/YY
+        const dd = d < 10 ? '0' + d : d;
+        const mm = (m + 1) < 10 ? '0' + (m + 1) : (m + 1);
+        const yy = y.toString().slice(-2);
+        
+        const dayName = dayNames[dateObj.getDay()];
+        const monthName = fullMonthNames[m];
+        
+        // Returns exact format: 21/08/26 - 21 Monday/August/2026
+        return `${dd}/${mm}/${yy} - ${d} ${dayName}/${monthName}/${y}`;
+    }
+
     // Build the Calendar on page load
     document.addEventListener("DOMContentLoaded", function() {
         buildChronologicalCalendar();
@@ -235,29 +256,22 @@
         const currentMonth = today.getMonth(); // 0-11
         const currentYear = today.getFullYear();
 
-        // Generate the last 12 months, ending in the current month
         for (let i = 0; i < 12; i++) {
-            // Calculate which month and year to display for this grid slot
             let m = (currentMonth + 1 + i) % 12; 
             let year = currentYear;
             
-            // If the calculated month is strictly ahead of the current month, 
-            // it means it belongs to the previous year.
             if (m > currentMonth) {
                 year = currentYear - 1;
             }
 
-            // Create Month Card
             const monthCard = document.createElement('div');
             monthCard.className = 'month-card';
 
-            // Title
             const title = document.createElement('h3');
             title.className = 'month-title';
-            title.innerText = `${monthNames[m]} ${year}`;
+            title.innerText = `${shortMonthNames[m]} ${year}`;
             monthCard.appendChild(title);
 
-            // Days of week header
             const daysHeader = document.createElement('div');
             daysHeader.className = 'days-header';
             ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(day => {
@@ -267,37 +281,30 @@
             });
             monthCard.appendChild(daysHeader);
 
-            // Days Grid
             const daysGrid = document.createElement('div');
             daysGrid.className = 'days-grid';
 
             const firstDayOfWeek = new Date(year, m, 1).getDay();
             const daysInMonth = new Date(year, m + 1, 0).getDate();
 
-            // Empty cells before the 1st of the month
             for (let j = 0; j < firstDayOfWeek; j++) {
                 const empty = document.createElement('div');
                 empty.className = 'day-cell empty';
                 daysGrid.appendChild(empty);
             }
 
-            // Actual days
             for (let d = 1; d <= daysInMonth; d++) {
                 const dayCell = document.createElement('div');
                 dayCell.className = 'day-cell';
                 dayCell.innerText = d;
                 
-                // Highlight today's date slightly differently if desired
                 if (d === today.getDate() && m === currentMonth && year === currentYear) {
                     dayCell.style.borderBottom = "2px solid var(--primary)";
                 }
 
                 dayCell.onclick = function() {
-                    // Remove selection from all other cells
                     document.querySelectorAll('.day-cell').forEach(el => el.classList.remove('selected'));
-                    // Add selection to clicked cell
                     dayCell.classList.add('selected');
-                    // Calculate EDD
                     calculateEDD(year, m, d);
                 };
                 daysGrid.appendChild(dayCell);
@@ -319,14 +326,11 @@
         const lmpDate = new Date(year, month, day);
         const today = new Date();
         
-        // Cycle length adjustment
         const cycleAdjustment = cycleLength - 28;
 
-        // Calculate EDD (Naegele's rule)
         const eddDate = new Date(lmpDate);
         eddDate.setDate(eddDate.getDate() + 280 + cycleAdjustment);
 
-        // Calculate Gestational Age
         const adjustedLmp = new Date(lmpDate);
         adjustedLmp.setDate(adjustedLmp.getDate() + cycleAdjustment);
 
@@ -345,17 +349,15 @@
             gaText = `${weeks}w ${extraDays}d`;
         }
 
-        // Display Formatting
-        const options = { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' };
-        
-        document.getElementById('res-lmp').innerText = lmpDate.toLocaleDateString(undefined, options);
-        document.getElementById('res-edd').innerText = eddDate.toLocaleDateString(undefined, options);
+        // Apply Custom Date Formatting
+        document.getElementById('res-lmp').innerText = formatCustomDate(lmpDate);
+        document.getElementById('res-edd').innerText = formatCustomDate(eddDate);
         document.getElementById('res-ga').innerText = gaText;
         
-        // Show the sticky footer
         document.getElementById('sticky-results').style.display = 'flex';
     }
 </script>
 
 </body>
 </html>
+
